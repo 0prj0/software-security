@@ -8,9 +8,19 @@ def decode_identity(token: str, secret: str, audience: str) -> str:
     secret/audience, and required sub, exp and aud claims. Do not read claims with
     signature verification disabled. Never accept an unsigned token.
     """
-    raise NotImplementedError("TODO: verify JWT and return authenticated sub")
+    import jwt
+    claims = jwt.decode(
+        token,
+        secret,
+        algorithms=["HS256"],
+        audience=audience,
+        options={"require": ["sub", "exp", "aud"]},
+    )
+    if not claims.get("sub"):
+        raise jwt.InvalidTokenError("missing subject")
+    return claims["sub"]
 
 
 def owns_order(user: str, order: dict) -> bool:
     """Return True only when the authenticated user owns this order."""
-    raise NotImplementedError("TODO: enforce ownership for the requested object")
+    return order.get("owner") == user
